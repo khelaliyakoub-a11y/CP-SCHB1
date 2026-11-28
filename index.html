@@ -1563,6 +1563,30 @@ html.fete-travail ::selection{background:#F8E2A6;}
 html.fete-travail #fete-voeux{background:linear-gradient(90deg,#7A1417,#C62828 50%,#B8860B);}
 html.fete-travail #fete-guirlande{display:none;}
 html.fete-travail .sec-title::after{content:" 🛠️";}
+/* ===== Calendrier des fêtes + apparence mensuelle ===== */
+#cal-section{max-width:1100px;margin:18px auto;padding:0 16px;--cal:#0B3D6E;}
+.cal-tete{display:flex;align-items:center;gap:14px;background:var(--cal);color:#fff;border-radius:14px 14px 0 0;padding:14px 18px;}
+#cal-ico{font-size:34px;} #cal-titre{font-size:19px;margin:0;color:#fff;} #cal-sous{font-size:13px;opacity:.9;}
+#cal-onglets{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fff;border:1px solid #ddd;border-top:0;}
+#cal-onglets button{flex:0 0 auto;padding:5px 11px;border-radius:999px;border:1px solid #ccc;background:#fff;color:#333;font-size:13px;cursor:pointer;}
+#cal-onglets button.actif{background:var(--cal);border-color:var(--cal);color:#fff;font-weight:700;}
+#cal-onglets button.courant{box-shadow:0 0 0 2px var(--cal);}
+#cal-liste{list-style:none;margin:0;padding:0;background:#fff;color:#222;border:1px solid #ddd;border-top:0;border-radius:0 0 14px 14px;overflow:hidden;}
+#cal-liste li{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid #eee;}
+#cal-liste li.passe{opacity:.55;} #cal-liste li.auj{background:#FFF4CC;font-weight:700;}
+.cal-date{flex:0 0 52px;text-align:center;background:var(--cal);color:#fff;border-radius:8px;padding:5px 0;font-size:19px;font-weight:700;}
+.cal-nom{flex:1;} .cal-nom small{display:block;color:#666;font-weight:400;}
+.cal-tag{font-size:11px;border:1px solid var(--cal);color:var(--cal);border-radius:999px;padding:2px 8px;white-space:nowrap;}
+html.fete.fete-mois .hdr-overlay{background:linear-gradient(100deg,rgba(10,16,28,.93) 0%,var(--bleu) 60%,var(--rouge) 100%) !important;opacity:.9;}
+html.fete.fete-mois header::after{background:none !important;}
+html.fete.fete-mois .bandeau{background:repeating-linear-gradient(45deg,var(--rouge) 0 12px,#fff 12px 18px,var(--bleu) 18px 30px,#fff 30px 36px);}
+html.fete.fete-mois nav button.actif{background:linear-gradient(135deg,var(--bleu2),var(--bleu)) !important;box-shadow:none !important;}
+html.fete.fete-mois nav button:hover{color:var(--bleu);background:rgba(0,0,0,.05);}
+html.fete.fete-mois .hero-m{background:linear-gradient(112deg,rgba(10,16,28,.92) 0%,color-mix(in srgb,var(--bleu) 86%,transparent) 48%,color-mix(in srgb,var(--rouge) 55%,transparent) 100%),var(--img-cp) !important;background-size:cover !important;background-position:center 58% !important;}
+html.fete.fete-mois .hero-h1 em{color:#fff;}
+html.fete.fete-mois #fete-voeux{background:linear-gradient(90deg,var(--bleu),var(--rouge));}
+html.fete.fete-mois #fete-guirlande{display:none;}
+html.fete.fete-mois .sec-title::after{content:"";}
 @media print{#fete-neige,#fete-guirlande,#fete-voeux{display:none !important;}}
 </style>
 </head>
@@ -1753,6 +1777,54 @@ html.fete-travail .sec-title::after{content:" 🛠️";}
 <main>
 
 <!-- ===== ACCUEIL ===== -->
+<script id="calendrier-data">
+/* Calendrier annuel des fêtes et journées (document « الرزنامة السنوية »). Dates fixes, reprises chaque année.
+   p:1 = figure dans la liste proposée au programme de la Commission de participation et de la section syndicale. */
+var CAL_EVENTS = [
+ {m:1,j:1,e:'🎉',ar:'رأس السنة الميلادية',fr:"Jour de l'An"},
+ {m:2,j:20,e:'⚖️',ar:'اليوم العالمي للعدالة الاجتماعية',fr:'Journée mondiale de la justice sociale'},
+ {m:3,j:8,e:'🌸',ar:'اليوم العالمي للمرأة',fr:'Journée internationale des femmes',p:1},
+ {m:4,j:28,e:'🦺',ar:'اليوم العالمي للسلامة والصحة في العمل',fr:'Journée mondiale de la sécurité et de la santé au travail'},
+ {m:5,j:1,e:'🛠️',ar:'عيد العمال العالمي',fr:'Fête internationale des travailleurs',p:1},
+ {m:6,j:5,e:'🌍',ar:'اليوم العالمي للبيئة',fr:"Journée mondiale de l'environnement",p:1},
+ {m:6,j:14,e:'🩸',ar:'اليوم العالمي للمتبرعين بالدم',fr:'Journée mondiale des donneurs de sang',p:1},
+ {m:7,j:28,e:'🎗️',ar:'اليوم العالمي لالتهاب الكبد',fr:"Journée mondiale contre l'hépatite"},
+ {m:8,j:12,e:'🧑‍🎓',ar:'اليوم الدولي للشباب',fr:'Journée internationale de la jeunesse',p:1},
+ {m:8,j:19,e:'🤝',ar:'اليوم العالمي للعمل الإنساني',fr:"Journée mondiale de l'aide humanitaire"},
+ {m:9,j:8,e:'📚',ar:'اليوم الدولي لمحو الأمية',fr:"Journée internationale de l'alphabétisation",p:1},
+ {m:10,j:1,e:'🧓',ar:'اليوم الدولي للمسنين',fr:'Journée internationale des personnes âgées',p:1},
+ {m:10,j:10,e:'🧠',ar:'اليوم العالمي للصحة النفسية',fr:'Journée mondiale de la santé mentale',p:1},
+ {m:11,j:14,e:'💙',ar:'اليوم العالمي للسكري',fr:'Journée mondiale du diabète',p:1},
+ {m:11,j:20,e:'🧒',ar:'اليوم العالمي للطفل',fr:"Journée mondiale de l'enfance",p:1},
+ {m:12,j:3,e:'♿',ar:'اليوم الدولي للأشخاص ذوي الإعاقة',fr:'Journée internationale des personnes handicapées',p:1},
+ {m:12,j:5,e:'🙌',ar:'اليوم العالمي للتطوع',fr:'Journée mondiale du bénévolat',p:1},
+ {m:12,j:10,e:'🕊️',ar:'اليوم العالمي لحقوق الإنسان',fr:"Journée mondiale des droits de l'homme",p:1},
+ {m:12,j:18,e:'✒️',ar:'اليوم العالمي للغة العربية',fr:'Journée mondiale de la langue arabe',p:1}
+];
+/* Apparence de chaque mois : couleur principale, secondaire, accent, symbole. */
+var CAL_MOIS = [
+ {ar:'جانفي',fr:'Janvier',c:['#123E6B','#1D5C99','#2E86C1'],e:'❄️'},
+ {ar:'فيفري',fr:'Février',c:['#3D2C6B','#5A429A','#7D5BC4'],e:'⚖️'},
+ {ar:'مارس',fr:'Mars',c:['#6A1B6E','#8E3A92','#C2185B'],e:'🌸'},
+ {ar:'أفريل',fr:'Avril',c:['#7A3E06','#9C540C','#D9730D'],e:'🦺'},
+ {ar:'ماي',fr:'Mai',c:['#7A1417','#A32226','#C62828'],e:'🛠️'},
+ {ar:'جوان',fr:'Juin',c:['#14532D','#1F6F40','#2E8B57'],e:'🌿'},
+ {ar:'جويلية',fr:'Juillet',c:['#7A5300','#96690A','#C58A00'],e:'☀️'},
+ {ar:'أوت',fr:'Août',c:['#00545C','#0A7079','#0E8F9A'],e:'🤝'},
+ {ar:'سبتمبر',fr:'Septembre',c:['#1F3A5F','#2F5585','#B7791F'],e:'📚'},
+ {ar:'أكتوبر',fr:'Octobre',c:['#6B2D12','#8C3F1C','#C05621'],e:'🍂'},
+ {ar:'نوفمبر',fr:'Novembre',c:['#0B3D6E','#15578F','#1E78C2'],e:'💙'},
+ {ar:'ديسمبر',fr:'Décembre',c:['#1E3A4C','#2C546C','#3C7A89'],e:'🕊️'}
+];
+/* Choix manuels de l'administrateur : « ev-MM-JJ » (une journée) ou « mois-N » (apparence d'un mois).
+   Le 1er janvier, le 8 mars et le 1er mai utilisent les thèmes spéciaux déjà présents. */
+var CAL_THEME_SPECIAL = { 'ev-01-01': 'noel', 'ev-03-08': 'femme', 'ev-05-01': 'travail' };
+function calCle(x) { return 'ev-' + ('0' + x.m).slice(-2) + '-' + ('0' + x.j).slice(-2); }
+function calChoixEvent(c) { return CAL_EVENTS.filter(function(x) { return !CAL_THEME_SPECIAL[calCle(x)] && calCle(x) === c; })[0]; }
+function calChoixMois(c) { var r = /^mois-([1-9]|1[0-2])$/.exec(c || ''); return r ? +r[1] : 0; }
+function calDuJour(d) { return CAL_EVENTS.filter(function(x) { return x.m === d.getMonth() + 1 && x.j === d.getDate(); }); }
+function calDuMois(m) { return CAL_EVENTS.filter(function(x) { return x.m === m; }); }
+</script>
 <div id="vue-accueil" class="vue active">
   <section class="hero-m" aria-label="Présentation">
     <div class="hero-blob b1"></div><div class="hero-blob b2"></div><div class="hero-blob b3"></div>
@@ -1808,6 +1880,11 @@ html.fete-travail .sec-title::after{content:" 🛠️";}
         <span class="ht-st" data-st="creches"></span>
       </button>
     </div>
+  </section>
+  <section id="cal-section" aria-labelledby="cal-titre">
+    <div class="cal-tete"><span id="cal-ico" aria-hidden="true"></span><div><h2 id="cal-titre" class="serif"></h2><div id="cal-sous"></div></div></div>
+    <div id="cal-onglets"></div>
+    <ul id="cal-liste"></ul>
   </section>
   <div class="sec-hdr">
     <span class="eyebrow" data-i18n="accueil.eyebrow">Comité de Participation</span>
@@ -3244,6 +3321,7 @@ html.fete-travail .sec-title::after{content:" 🛠️";}
           <div id="fete-admin-etat" style="font-size:13.5px;color:#5C5142;">Chargement…</div>
         </div>
         <select id="fete-admin-select" onchange="choisirFeteAdmin(this.value)" style="min-width:260px;">
+          <option value="auto">🗓️ Automatique (apparence de chaque mois)</option>
           <option value="off">⛔ Aucun thème (site habituel)</option>
           <option value="noel">🎄 Noël &amp; Nouvel An (1er janvier)</option>
           <option value="femme">🌸 Fête de la femme (8 mars)</option>
@@ -12478,7 +12556,7 @@ function eqgRecap(p) {
 <canvas id="fete-neige" aria-hidden="true"></canvas>
 <script>
 (function () {
-  var KEY = 'schb_fete_theme', root = document.documentElement;
+  var KEY = 'schb_fete_theme_v2', root = document.documentElement;
   var TH = {
     noel:    { cls: 'fete-noel',    cols: ['rgba(255,255,255,.88)'], forme: 'rond',
                txt: '🎄 <b>Joyeuses fêtes</b> &amp; <b>Bonne année</b> ✨ — Le Comité de Participation SCHB vous souhaite santé, bonheur et prospérité. <span dir="rtl" style="margin-inline-start:8px;">كل عام وأنتم بخير</span>' },
@@ -12489,8 +12567,47 @@ function eqgRecap(p) {
   };
   function lire() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function ecrire(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-  var theme = TH[lire()] ? lire() : 'off';   // piloté par l'administrateur (meta/feteTheme)
-  var actif = theme !== 'off';
+  TH.mois = { cls: 'fete-mois', cols: [''], forme: null, txt: '' };
+  function valide(v) { return (v === 'off' || v === 'noel' || v === 'femme' || v === 'travail' || calChoixEvent(v) || calChoixMois(v)) ? v : 'auto'; }
+  // Mois dont les couleurs sont affichées : celui du choix manuel, sinon le mois en cours.
+  function moisAffiche() { var x = calChoixEvent(choix); return x ? x.m : (calChoixMois(choix) || new Date().getMonth() + 1); }
+  // Bandeau et animation d'une journée ou d'un mois activé à la main.
+  function preparerManuel() {
+    var m = moisAffiche(), M = CAL_MOIS[m - 1], x = calChoixEvent(choix), liste = x ? [x] : calDuMois(m);
+    var rtl = function (t) { return ' <span dir="rtl" style="margin-inline-start:8px;">' + t + '</span>'; };
+    TH.mois.txt = x
+      ? x.e + ' <b>' + x.fr + '</b> · ' + x.j + ' ' + M.fr.toLowerCase() + rtl(x.ar + ' — ' + x.j + ' ' + M.ar)
+      : M.e + ' <b>' + M.fr + '</b> · ' + liste.map(function (a) { return a.j + ' : ' + a.e + ' ' + a.fr; }).join(' · ') + rtl(M.ar);
+    TH.mois.forme = 'emoji';
+    TH.mois.cols = x ? [x.e] : [M.e];
+  }
+  // Thème réellement affiché : en mode automatique, il dépend de la date du jour.
+  function resoudre(c) {
+    if (calChoixEvent(c) || calChoixMois(c)) return 'mois';
+    if (c !== 'auto') return c;
+    var d = new Date(), m = d.getMonth() + 1, j = d.getDate();
+    if ((m === 12 && j >= 25) || (m === 1 && j === 1)) return 'noel';
+    if (m === 3 && j === 8) return 'femme';
+    if (m === 5 && j === 1) return 'travail';
+    return 'mois';
+  }
+  function preparerMois() {
+    var d = new Date(), M = CAL_MOIS[d.getMonth()], auj = calDuJour(d);
+    var suite = calDuMois(d.getMonth() + 1).filter(function (x) { return x.j > d.getDate(); })[0];
+    var ms = (d.getMonth() + 1) % 12 + 1, MS = M;
+    if (!suite) { suite = calDuMois(ms)[0]; if (suite) MS = CAL_MOIS[ms - 1]; }
+    var x = auj[0] || suite, txt = M.e + ' <b>' + M.fr + ' ' + d.getFullYear() + '</b>';
+    if (x) txt += ' · ' + (auj.length ? "Aujourd'hui : " : 'Prochaine date, le ' + x.j + ' ' + MS.fr.toLowerCase() + ' : ') + x.e + ' ' + x.fr +
+      ' <span dir="rtl" style="margin-inline-start:8px;">' + (auj.length ? 'اليوم: ' : x.j + ' ' + MS.ar + ': ') + x.ar + '</span>';
+    else txt += ' <span dir="rtl" style="margin-inline-start:8px;">' + M.ar + '</span>';
+    TH.mois.txt = txt;
+    // Animation uniquement le jour d'un événement.
+    TH.mois.forme = auj.length ? 'emoji' : null;
+    TH.mois.cols = auj.length ? auj.map(function (a) { return a.e; }) : [''];
+  }
+  var choix = valide(lire());   // piloté par l'administrateur (meta/feteTheme)
+  var theme = resoudre(choix), actif = theme !== 'off';
+  window._feteCourant = choix;
   // Guirlande dans l'en-tête (thème Noël uniquement, masquée par CSS sinon)
   var hdr = document.querySelector('header');
   if (hdr) {
@@ -12522,6 +12639,7 @@ function eqgRecap(p) {
     fl.forEach(function (f) {
       f.y += f.v; f.d += .01; f.x += Math.sin(f.d) * .5;
       if (f.y > cv.height + 5) { f.y = -5; f.x = Math.random() * cv.width; }
+      if (f0 === 'emoji') { ctx.font = (10 + f.r * 4) + 'px sans-serif'; ctx.fillStyle = '#000'; ctx.fillText(f.c, f.x, f.y); return; }
       ctx.fillStyle = f.c; ctx.beginPath();
       if (f0 === 'petale') { ctx.ellipse(f.x, f.y, f.r * 1.9, f.r, f.d * 2, 0, 6.283); }
       else if (f0 === 'confetti') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.d * 3); ctx.rect(-f.r, -f.r / 2, f.r * 2.2, f.r); ctx.restore(); }
@@ -12531,17 +12649,32 @@ function eqgRecap(p) {
     raf = requestAnimationFrame(boucle);
   }
   function appliquer() {
+    if (theme === 'mois') { if (choix === 'auto') preparerMois(); else preparerManuel(); }
+    var couleurs = CAL_MOIS[moisAffiche() - 1].c;
+    // Feuille de style dédiée : les thèmes par rubrique effacent les variables posées directement sur <html>.
+    var st = document.getElementById('fete-mois-style');
+    if (!st) { st = document.createElement('style'); st.id = 'fete-mois-style'; document.head.appendChild(st); }
+    st.textContent = 'html.fete.fete-mois{--bleu:' + couleurs[0] + ';--bleu2:' + couleurs[1] + ';--rouge:' + couleurs[2] + ';}';
     root.classList.toggle('fete', actif);
     Object.keys(TH).forEach(function (k) { root.classList.toggle(TH[k].cls, actif && k === theme); });
     cancelAnimationFrame(raf);
     var vx = document.getElementById('fete-voeux'); if (vx && actif) vx.innerHTML = TH[theme].txt;
-    if (actif && !reduit) { taille(); init(); boucle(); } else ctx.clearRect(0, 0, cv.width, cv.height);
+    var anime = actif && !reduit && TH[theme].forme;
+    cv.style.visibility = anime ? '' : 'hidden';
+    if (anime) { taille(); init(); if (TH[theme].forme === 'emoji') fl = fl.slice(0, 25); boucle(); } else ctx.clearRect(0, 0, cv.width, cv.height);
   }
   addEventListener('resize', function () { if (actif) { taille(); init(); } });
-  document.addEventListener('visibilitychange', function () { cancelAnimationFrame(raf); if (actif && !reduit && !document.hidden) boucle(); });
+  document.addEventListener('visibilitychange', function () { cancelAnimationFrame(raf); if (actif && !reduit && TH[theme].forme && !document.hidden) boucle(); });
+  var jourAffiche = new Date().toDateString();
+  setInterval(function () {   // changement de jour ou de mois sans recharger la page
+    var auj = new Date().toDateString();
+    if (auj === jourAffiche) return;
+    jourAffiche = auj; theme = resoudre(choix); actif = theme !== 'off'; appliquer(); calAfficher(0);
+  }, 60000);
   window._feteEtat = function (v) {
-    v = TH[v] ? v : 'off'; ecrire(v);
-    if (v !== theme) { theme = v; actif = v !== 'off'; appliquer(); }
+    v = valide(v); ecrire(v);
+    if (v !== choix) { choix = v; theme = resoudre(v); actif = theme !== 'off'; appliquer(); }
+    window._feteCourant = v;
     if (typeof window._feteAdminUI === 'function') window._feteAdminUI(v);
   };
   appliquer();
@@ -12555,10 +12688,51 @@ function eqgRecap(p) {
 })();
 </script>
 <script>
-var _FETE_LIB = { noel: '🎄 Noël &amp; Nouvel An', femme: '🌸 Fête de la femme (8 mars)', travail: '🛠️ Fête des travailleurs (1er mai)' };
+var _calMois = 0; // 0 = mois en cours
+function calAfficher(m) {
+  var d = new Date(), cm = d.getMonth() + 1;
+  _calMois = m || 0;
+  var sel = _calMois || cm, M = CAL_MOIS[sel - 1], ar = (typeof LANG_STATE !== 'undefined' && LANG_STATE.current === 'ar');
+  var box = document.getElementById('cal-section'); if (!box) return;
+  box.style.setProperty('--cal', M.c[0]); box.dir = ar ? 'rtl' : 'ltr';
+  document.getElementById('cal-ico').textContent = M.e;
+  document.getElementById('cal-titre').textContent = (ar ? 'الأعياد والمناسبات — ' + M.ar : 'Fêtes et journées — ' + M.fr) + (sel === cm ? ' ' + d.getFullYear() : '');
+  document.getElementById('cal-sous').textContent = ar ? 'الرزنامة السنوية للأعياد والمناسبات العالمية' : 'Calendrier annuel des fêtes et journées mondiales';
+  var og = document.getElementById('cal-onglets');
+  og.innerHTML = CAL_MOIS.map(function (x, i) {
+    return '<button type="button" class="' + (i + 1 === sel ? 'actif ' : '') + (i + 1 === cm ? 'courant' : '') + '" aria-pressed="' + (i + 1 === sel) + '" onclick="calAfficher(' + (i + 1) + ')">' + (ar ? x.ar : x.fr) + '</button>';
+  }).join('');
+  var b = og.querySelector('.actif'); if (b) og.scrollLeft += b.getBoundingClientRect().left - og.getBoundingClientRect().left - (og.clientWidth - b.offsetWidth) / 2;
+  document.getElementById('cal-liste').innerHTML = calDuMois(sel).map(function (x) {
+    var auj = sel === cm && x.j === d.getDate(), passe = sel === cm && x.j < d.getDate();
+    return '<li class="' + (auj ? 'auj' : (passe ? 'passe' : '')) + '"><span class="cal-date">' + (x.j < 10 ? '0' : '') + x.j + '</span><span aria-hidden="true" style="font-size:24px">' + x.e + '</span>' +
+      '<span class="cal-nom">' + (ar ? x.ar : x.fr + '<small dir="rtl" style="text-align:left">' + x.ar + '</small>') + (auj ? '<small>' + (ar ? 'اليوم' : "Aujourd'hui") + '</small>' : '') + '</span>' +
+      (x.p ? '<span class="cal-tag">' + (ar ? 'برنامج اللجنة' : 'Programme proposé') + '</span>' : '') + '</li>';
+  }).join('');
+}
+document.addEventListener('DOMContentLoaded', function () {
+  calAfficher(0);
+  var avant = window.applyLang;
+  if (typeof avant === 'function') window.applyLang = function () { var r = avant.apply(this, arguments); calAfficher(_calMois); return r; };
+});
+var _FETE_LIB = { auto: '🗓️ Automatique selon le calendrier', noel: '🎄 Noël &amp; Nouvel An', femme: '🌸 Fête de la femme (8 mars)', travail: '🛠️ Fête des travailleurs (1er mai)' };
+// Ajoute au menu de l'administrateur les journées du calendrier et les 12 apparences mensuelles.
+(function () {
+  var sel = document.getElementById('fete-admin-select'); if (!sel) return;
+  function groupe(titre) { var g = document.createElement('optgroup'); g.label = titre; sel.appendChild(g); return g; }
+  function ajouter(g, v, lib) { var o = document.createElement('option'); o.value = v; o.textContent = lib; g.appendChild(o); _FETE_LIB[v] = lib; }
+  var g1 = groupe('📅 Fêtes et journées du calendrier');
+  CAL_EVENTS.forEach(function (x) {
+    var v = calCle(x);
+    if (CAL_THEME_SPECIAL[v]) return;
+    ajouter(g1, v, x.e + ' ' + x.j + ' ' + CAL_MOIS[x.m - 1].fr.toLowerCase() + ' — ' + x.fr);
+  });
+  var g2 = groupe('🎨 Apparence des mois');
+  CAL_MOIS.forEach(function (M, i) { ajouter(g2, 'mois-' + (i + 1), M.e + ' ' + M.fr); });
+})();
 function _feteAdminUI(v) {
   var sel = document.getElementById('fete-admin-select'), e = document.getElementById('fete-admin-etat');
-  if (sel) sel.value = _FETE_LIB[v] ? v : 'off';
+  if (sel) sel.value = _FETE_LIB[v] ? v : (v === 'off' ? 'off' : 'auto');
   if (e) e.innerHTML = _FETE_LIB[v] ? '<span class="badge b-ok">Activé</span> — ' + _FETE_LIB[v] + ' : thème, animation et bandeau de vœux visibles par tous les visiteurs.' : '<span class="badge b-clo">⛔ Désactivé</span> — le site s\'affiche avec son thème habituel.';
 }
 function choisirFeteAdmin(v) {
@@ -12567,7 +12741,7 @@ function choisirFeteAdmin(v) {
     alert("Impossible de modifier le thème des fêtes : " + (err && err.message || 'erreur inconnue') + "\nVérifiez les règles Firebase (meta/feteTheme : lecture publique, écriture admin).");
   });
 }
-document.addEventListener('DOMContentLoaded', function () { _feteAdminUI((document.documentElement.className.match(/fete-(noel|femme|travail)/) || [0, 'off'])[1]); });
+document.addEventListener('DOMContentLoaded', function () { _feteAdminUI(window._feteCourant || 'auto'); });
 </script>
 <script id="comptable-script">
 (function(){
